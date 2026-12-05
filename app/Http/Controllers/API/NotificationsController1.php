@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-class NotificationsController extends Controller
+
+class NotificationsController1 extends Controller
 {
     /**
      * Create a new controller instance.
@@ -25,57 +26,56 @@ class NotificationsController extends Controller
      * checks total user notification count if 0 return latest 3
      * if notification count not 0 then return all unseen
      */
-    function readNote(Request $request){
+    function readNote(Request $request)
+    {
 
-        $user_id=$request->user_id;
-        $created_by=1;
-        $token=$request->token;
-        $note_id=$request->note_id;
+        $user_id = $request->user_id;
+        $created_by = 1;
+        $token = $request->token;
+        $note_id = $request->note_id;
         // $updated_at=time();
         // $updated_at=$request->updated_at;
         $created_at = date('Y-m-d', strtotime('-45 days'));
-        $offset= 5;//$data->offset;
-        $systemToken= $this->apiToken($user_id);
+        $offset = 5; //$data->offset;
+        $systemToken = $this->apiToken($user_id);
 
-        if($systemToken == $token){
-            if($note_id == 0){//`data`,  `image`,
+        if ($systemToken == $token) {
+            if ($note_id == 0) { //`data`,  `image`,
                 //$notifications = Notification::join('group_member', 'group_member.g_id', '=', 'notifications.g_id')
                 $notifications = DB::table('notifications as n')
-                ->join('group_member as gm', 'gm.g_id', '=', 'n.g_id')
-                ->select('note_id', 'title', 'sub_title', 'n_date', 'n_time', 'message', 'iconName', 'iconImage as icon', 'addName', 'addImage as image', 'url_link', 'send_rsvp', 'gm.g_id', 'n.created_at', 'created_by')
-                ->where('gm.mem_id', $user_id)
-                ->where('n.created_at','>', $created_at)
-                ->orderBy('n.created_at', 'asc')
-                ->take(5)
-                ->get();
-            }else{
+                    ->join('group_member as gm', 'gm.g_id', '=', 'n.g_id')
+                    ->select('note_id', 'title', 'sub_title', 'n_date', 'n_time', 'message', 'iconName', 'iconImage as icon', 'addName', 'addImage as image', 'url_link', 'send_rsvp', 'gm.g_id', 'n.created_at', 'created_by')
+                    ->where('gm.mem_id', $user_id)
+                    ->where('n.created_at', '>', $created_at)
+                    ->orderBy('n.created_at', 'asc')
+                    ->take(5)
+                    ->get();
+            } else {
                 $notifications = DB::table('notifications as n')
-                ->join('group_member as gm', 'gm.g_id', '=', 'n.g_id')
-                ->select('note_id', 'title', 'sub_title', 'n_date', 'n_time', 'message', 'iconName', 'iconImage as icon', 'addName', 'addImage as image', 'url_link', 'send_rsvp', 'gm.g_id', 'n.created_at', 'created_by')
-                ->where('gm.mem_id', $user_id)
-                ->where('note_id','>',$note_id)
-                ->where('n.created_at','>',$created_at)
-                ->orderBy('n.created_at', 'asc')
-                ->take(5)
-                ->get();
+                    ->join('group_member as gm', 'gm.g_id', '=', 'n.g_id')
+                    ->select('note_id', 'title', 'sub_title', 'n_date', 'n_time', 'message', 'iconName', 'iconImage as icon', 'addName', 'addImage as image', 'url_link', 'send_rsvp', 'gm.g_id', 'n.created_at', 'created_by')
+                    ->where('gm.mem_id', $user_id)
+                    ->where('note_id', '>', $note_id)
+                    ->where('n.created_at', '>', $created_at)
+                    ->orderBy('n.created_at', 'asc')
+                    ->take(5)
+                    ->get();
             }
 
-            if($notifications){
+            if ($notifications) {
                 return response()->json([
                     //'data' => []
-                        'code' => true,
-                        'message' => $notifications
+                    'code' => true,
+                    'message' => $notifications
 
                 ], 200);
-
-            }else{
+            } else {
                 return response()->json([
                     'code' => false,
                     'message' => 'News and  Events Pending.'
                 ], 403);
-
             }
-        } else{
+        } else {
             return response()->json([
                 'code' => false,
                 'message' => 'JWT Mismatched'
@@ -131,12 +131,12 @@ class NotificationsController extends Controller
     public function update(Request $request, Notification $notification)
     {
         //update a todo
-       // dd($id);
-       dd($request->all());
-       $todo = Notification::find($id);
-       //dd($todo);
-       $todo->update($request->all());//
-       return $todo;
+        // dd($id);
+        dd($request->all());
+        $todo = Notification::find($id);
+        //dd($todo);
+        $todo->update($request->all()); //
+        return $todo;
     }
 
     /**
@@ -152,8 +152,9 @@ class NotificationsController extends Controller
     }
 
     /* API key encryption */
-    private function apiToken($session_uid){
-        $key=md5(SITE_KEY.$session_uid);
+    private function apiToken($session_uid)
+    {
+        $key = md5(SITE_KEY . $session_uid);
         return hash('sha256', $key);
     }
 }
