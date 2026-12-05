@@ -3,8 +3,14 @@
 /public/storage
 /storage/*.key
 /vendor
-.env
-.env.backup
+/.env
+/.env.*
+/.env-*
+!/.env.example
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/database/seeds/BusinessTableSeeder.php
+/database/seeds/CreateMembersTableSeeder.php
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
