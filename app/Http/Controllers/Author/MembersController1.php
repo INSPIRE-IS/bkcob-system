@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Session;
 
-class MembersController extends Controller
+class MembersController1 extends Controller
 {
     /**
      * Create a new controller instance.
@@ -22,7 +22,7 @@ class MembersController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth');//, ['except' => ['index', 'show']]
+        $this->middleware('auth'); //, ['except' => ['index', 'show']]
     }
     /**
      * Display a listing of the resource.
@@ -31,8 +31,8 @@ class MembersController extends Controller
      */
     public function index(Request $request)
     {
-            //echo('here');die();
-            //return view('author.member');
+        //echo('here');die();
+        //return view('author.member');
 
         //$members = Member::paginate(10);'members',
         /*
@@ -49,17 +49,17 @@ class MembersController extends Controller
             }
         }
         */
-        $businesses = Business::select('bid','company_name')->get();//all();
+        $businesses = Business::select('bid', 'company_name')->get(); //all();
         $contactRoles = ContactRole::all();
         $industries = Industry::all();
         $fcm_groups = FcmGroup::all();
-        $actives = json_decode(json_encode([['id'=>'1','name'=>'Yes'],['id'=>'0','name'=>'No']]));
-        return view('author.member', compact('businesses','contactRoles','fcm_groups','actives'));
+        $actives = json_decode(json_encode([['id' => '1', 'name' => 'Yes'], ['id' => '0', 'name' => 'No']]));
+        return view('author.member', compact('businesses', 'contactRoles', 'fcm_groups', 'actives'));
     }
 
     public function membersData(Request $request)
     {
-       // dd($request);die();
+        // dd($request);die();
 
         $search = $request->query('search', array('value' => '', 'regex' => false));
         $draw = $request->query('draw', 0);
@@ -76,18 +76,17 @@ class MembersController extends Controller
             3 => 'members.email',
         );
 
-        $query = Member::
-        leftJoin('business','business.bid','=','members.bid')
-        //->join('group_member','group_member.mem_id','=','members.mem_id'),'group_member.g_id as group'
-        ->select('members.*', 'business.company_name as company_name');
+        $query = Member::leftJoin('business', 'business.bid', '=', 'members.bid')
+            //->join('group_member','group_member.mem_id','=','members.mem_id'),'group_member.g_id as group'
+            ->select('members.*', 'business.company_name as company_name');
         //Product::join('categories', 'categories.id', '=', 'products.category_id')->select('products.*', 'categories.name as category_name');
         //echo('here ' . $query);die();//dd($query);die();
         if (!empty($filter)) {
             $query
-            ->where('company_name', 'like', '%'.$filter.'%')
-            ->orWhere('members.initial_name', 'like', '%'.$filter.'%')
-            ->orWhere('members.surname', 'like', '%'.$filter.'%')
-            ->orWhere('members.email', 'like', '%'.$filter.'%');
+                ->where('company_name', 'like', '%' . $filter . '%')
+                ->orWhere('members.initial_name', 'like', '%' . $filter . '%')
+                ->orWhere('members.surname', 'like', '%' . $filter . '%')
+                ->orWhere('members.email', 'like', '%' . $filter . '%');
         }
 
         $recordsTotal = $query->count();
@@ -95,8 +94,8 @@ class MembersController extends Controller
         $sortColumnName = $sortColumns[$order[0]['column']];
 
         $query->orderBy($sortColumnName, $order[0]['dir'])
-                ->take($length)
-                ->skip($start);
+            ->take($length)
+            ->skip($start);
 
         $json = array(
             'draw' => $draw,
@@ -109,15 +108,15 @@ class MembersController extends Controller
         //dd($members);
         foreach ($members as $member) {
             $action =
-            '
+                '
             <ul class="uk-iconnav">
-                <li><a href="javascript:void(0)" id="edit-btn" data-id="'. $member->mem_id .'" onclick="edit(\'member\', \''. $member->mem_id .'\')" uk-icon="icon: file-edit">Edit</a></li>
+                <li><a href="javascript:void(0)" id="edit-btn" data-id="' . $member->mem_id . '" onclick="edit(\'member\', \'' . $member->mem_id . '\')" uk-icon="icon: file-edit">Edit</a></li>
             </ul>
             ';
             //<li><a href="javascript:void(0)" id="edit-btn" data-id="\''. $member->mem_id .'\'" onclick="view(\'member\', \''. $member->mem_id .'\')" uk-icon="icon: file-edit">View</a></li>
             //<li><a href="javascript:void(0)" id="del-btn" data-id="'. $member->mem_id .'" onclick="delete(\'member\', \''. $member->mem_id .'\')" uk-icon="icon: trash">Delete</a></li>
 
-            $active = $member->active == 1?'Yes':'No';
+            $active = $member->active == 1 ? 'Yes' : 'No';
             $json['data'][] = [
                 $member->company_name,
                 $member->initial_name,
@@ -161,16 +160,16 @@ class MembersController extends Controller
 
         $input = $request->all();
         $part = decrypt($input['part']);
-        $input = $request->except(['mem_id','_token','g_id','part','submit']);
+        $input = $request->except(['mem_id', '_token', 'g_id', 'part', 'submit']);
         $mData = $input;
 
-        $member = Member::updateOrCreate(['mem_id' => $request->mem_id],$mData);
+        $member = Member::updateOrCreate(['mem_id' => $request->mem_id], $mData);
         $member_id = $member->mem_id;
-        if($member_id){
+        if ($member_id) {
             $gData['g_id'] = $request->g_id;
-            $groupMember = GroupMember::updateOrCreate(['mem_id' => $member_id],$gData);
+            $groupMember = GroupMember::updateOrCreate(['mem_id' => $member_id], $gData);
         }
-        session::flash('message','Data inserted successfully!!!');
+        session::flash('message', 'Data inserted successfully!!!');
         return redirect()->back();
     }
 
